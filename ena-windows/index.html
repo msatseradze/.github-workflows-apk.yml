@@ -53,6 +53,7 @@ try{const s=JSON.parse(localStorage.getItem(K));if(s){ans=s.ans||{};i=s.i||0}}ca
 const save=()=>{try{localStorage.setItem(K,JSON.stringify({ans,i:only?0:i}))}catch(e){}};
 const bad=()=>Object.keys(ans).map(Number).filter(n=>ans[n]!==Q[n].a);
 const mark=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/⟦/g,'<u>').replace(/⟧/g,'</u>');
+let advanceTimer;
 function show(){
  const n=list[i],q=Q[n],done=n in ans,total=Object.keys(ans).length;
  $('pos').textContent=(only?'შეცდომა '+(i+1)+' / '+list.length+', ':'')+'კითხვა '+(n+1)+' / '+Q.length;
@@ -65,13 +66,13 @@ function show(){
   if(done){b.disabled=true;
    if(k===q.a){b.classList.add('ok');b.append('✓')}
    else if(k===ans[n]){b.classList.add('no');b.append('✗')}}
-  b.onclick=()=>{ans[n]=k;save();show()};return b}));
+  b.onclick=()=>{ans[n]=k;save();show();if(k===q.a&&i<list.length-1){clearTimeout(advanceTimer);advanceTimer=setTimeout(()=>go(i+1),2000)}};return b}));
  if($('all').open)draw();
  $('prev').disabled=i===0;$('next').disabled=i===list.length-1;
  $('wrong').textContent=only?'ყველა კითხვა':'შეცდომების გამეორება';
  $('wrong').disabled=!only&&!bad().length;
 }
-function go(k){i=k;save();show();scrollTo(0,0)}
+function go(k){clearTimeout(advanceTimer);i=k;save();show();scrollTo(0,0)}
 function all(k){only=false;list=Q.map((_,n)=>n);go(k)}
 $('prev').onclick=()=>go(i-1);$('next').onclick=()=>go(i+1);
 function draw(){

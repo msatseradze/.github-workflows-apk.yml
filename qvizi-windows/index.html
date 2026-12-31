@@ -58,12 +58,13 @@ function subject(n){
  s=n;i=0;end=Date.now()+MIN*60000;clearInterval(timer);
  timer=setInterval(tick,500);show();
 }
-function finishSubject(){clearInterval(timer);s<2?subject(s+1):results()}
+function finishSubject(){clearTimeout(advanceTimer);advanceTimer=undefined;clearInterval(timer);s<2?subject(s+1):results()}
 function tick(){
  const left=Math.max(0,Math.ceil((end-Date.now())/1000));
  if(!left)return finishSubject();
  $('time').textContent='⏱ '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
 }
+let advanceTimer;
 function show(){
  const p=ex[s],q=p.q[i],done=p.ans[i]!==undefined,[first,...rest]=q.q.split('\n');armed=false;
  $('app').innerHTML='<div class="row stats"><span>'+p.name+' ('+(s+1)+'/3), კითხვა '+(i+1)+'/'+N+'</span><span id="time"></span></div><progress max="30" value="'+(s*N+i+1)+'"></progress><h2>'+mark(first)+(rest.length?'<span class="text">'+mark(rest.join('\n'))+'</span>':'')+'</h2><div id="opts"></div>';
@@ -73,13 +74,14 @@ function show(){
   if(done){b.disabled=true;
    if(k===q.a){b.classList.add('ok');b.append('✓')}
    else if(k===p.ans[i]){b.classList.add('no');b.append('✗')}}
-  b.onclick=()=>{p.ans[i]=k;show()};$('opts').append(b)});
+  b.onclick=()=>{p.ans[i]=k;show();if(k===q.a&&i<N-1){clearTimeout(advanceTimer);advanceTimer=setTimeout(()=>{advanceTimer=undefined;i++;show()},2000)}};$('opts').append(b)});
  $('nav').hidden=false;$('prev').disabled=i===0;
  $('next').textContent=i<N-1?'შემდეგი':s<2?'შემდეგი საგანი':'შედეგი';
  tick();scrollTo(0,0);
 }
-$('prev').onclick=()=>{i--;show()};
+$('prev').onclick=()=>{clearTimeout(advanceTimer);advanceTimer=undefined;i--;show()};
 $('next').onclick=()=>{
+ clearTimeout(advanceTimer);advanceTimer=undefined;
  if(i<N-1){i++;return show()}
  const p=ex[s],missing=p.q.filter((q,k)=>p.ans[k]===undefined).length;
  if(missing&&!armed){armed=true;$('next').textContent=missing+' უპასუხოა. გავაგრძელო?';return}
